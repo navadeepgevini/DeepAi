@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% if mode == 'signup' %}Create Account{% else %}Sign In{% endif %} — NexusAI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+
+<body class="auth-body">
+
+  <!-- Ambient background orbs -->
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+
+  <div class="auth-container">
+    <!-- Logo / Brand -->
+    <div class="auth-brand">
+      <div class="brand-icon">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="1.5">
+          <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z" />
+          <path d="M8 12h.01M12 12h.01M16 12h.01" stroke-linecap="round" />
+        </svg>
+      </div>
+      <span class="brand-name">NexusAI</span>
+    </div>
+
+    <!-- Glass Card -->
+    <div class="auth-card glass">
+      <h1 class="auth-title">
+        {% if mode == 'signup' %}Create your account{% else %}Welcome back{% endif %}
+      </h1>
+      <p class="auth-subtitle">
+        {% if mode == 'signup' %}
+        Start chatting with your AI assistant
+        {% else %}
+        Sign in to continue to NexusAI
+        {% endif %}
+      </p>
+
+      <!-- JS-driven error display -->
+      <div class="auth-error hidden" id="authError">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+          stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10" />
+          <line x1="12" y1="8" x2="12" y2="12" />
+          <line x1="12" y1="16" x2="12.01" y2="16" />
+        </svg>
+        <span id="authErrorMsg"></span>
+      </div>
+
+      <form class="auth-form" id="authForm" onsubmit="handleAuth(event)">
+        {% if mode == 'signup' %}
+        <div class="input-group">
+          <label for="displayName">Full Name</label>
+          <div class="input-wrap">
+            <svg class="input-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+              fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+              <circle cx="12" cy="7" r="4" />
+            </svg>
+            <input type="text" id="displayName" placeholder="John Doe" required autocomplete="name" />
+          </div>
+        </div>
+        {% endif %}
+
+        <div class="input-group">
+          <label for="email">Email address</label>
+          <div class="input-wrap">
+            <svg class="input-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+              fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
+              <polyline points="22,6 12,13 2,6" />
+            </svg>
+            <input type="email" id="email" placeholder="you@example.com" required autocomplete="email" />
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label for="password">Password</label>
+          <div class="input-wrap">
+            <svg class="input-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+              fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+              <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+            </svg>
+            <input type="password" id="password" placeholder="••••••••" required
+              autocomplete="{% if mode == 'signup' %}new-password{% else %}current-password{% endif %}" />
+            <button type="button" class="toggle-pw" onclick="togglePw()">
+              <svg id="eyeIcon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                <circle cx="12" cy="12" r="3" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-primary" id="submitBtn">
+          <span class="btn-text">{% if mode == 'signup' %}Create Account{% else %}Sign In{% endif %}</span>
+          <svg class="btn-arrow" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+            fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="5" y1="12" x2="19" y2="12" />
+            <polyline points="12 5 19 12 12 19" />
+          </svg>
+        </button>
+      </form>
+
+      <p class="auth-switch">
+        {% if mode == 'signup' %}
+        Already have an account? <a href="{{ url_for('login') }}">Sign in</a>
+        {% else %}
+        Don't have an account? <a href="{{ url_for('signup') }}">Create one</a>
+        {% endif %}
+      </p>
+    </div>
+  </div>
+
+  <!-- ── Firebase JS SDK (compat) ────────────────────────────────────────── -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+
+  <script>
+    // ── PASTE YOUR Firebase web config here ──────────────────────────────────
+    // Firebase Console → Project Settings → Your apps → Web app → firebaseConfig
+    const firebaseConfig = {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+      projectId: "YOUR_PROJECT_ID",
+      storageBucket: "YOUR_PROJECT_ID.appspot.com",
+      messagingSenderId: "YOUR_SENDER_ID",
+      appId: "YOUR_APP_ID"
+    };
+    // ─────────────────────────────────────────────────────────────────────────
+    firebase.initializeApp(firebaseConfig);
+    const fbAuth = firebase.auth();
+
+    const MODE = "{{ mode }}";
+
+    function showError(msg) {
+      const box = document.getElementById('authError');
+      document.getElementById('authErrorMsg').textContent = msg;
+      box.classList.remove('hidden');
+    }
+
+    async function handleAuth(e) {
+      e.preventDefault();
+      const btn = document.getElementById('submitBtn');
+      btn.classList.add('loading');
+      btn.disabled = true;
+      document.getElementById('authError').classList.add('hidden');
+
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+
+      try {
+        let userCred;
+        if (MODE === 'signup') {
+          const displayName = document.getElementById('displayName').value.trim();
+          userCred = await fbAuth.createUserWithEmailAndPassword(email, password);
+          await userCred.user.updateProfile({ displayName });
+        } else {
+          userCred = await fbAuth.signInWithEmailAndPassword(email, password);
+        }
+
+        // Exchange Firebase ID token for a Flask session
+        const idToken = await userCred.user.getIdToken();
+        const res = await fetch('/api/session', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ idToken }),
+        });
+        const data = await res.json();
+        if (data.ok) {
+          window.location.href = '/chat';
+        } else {
+          showError(data.error || 'Session creation failed.');
+          btn.classList.remove('loading');
+          btn.disabled = false;
+        }
+      } catch (err) {
+        // Map Firebase error codes to friendly messages
+        const messages = {
+          'auth/email-already-in-use': 'An account with this email already exists.',
+          'auth/invalid-email': 'Please enter a valid email address.',
+          'auth/weak-password': 'Password must be at least 6 characters.',
+          'auth/user-not-found': 'No account found with that email.',
+          'auth/wrong-password': 'Incorrect password. Please try again.',
+          'auth/too-many-requests': 'Too many attempts. Please wait and try again.',
+          'auth/invalid-credential': 'Invalid email or password.',
+        };
+        showError(messages[err.code] || err.message);
+        btn.classList.remove('loading');
+        btn.disabled = false;
+      }
+    }
+
+    function togglePw() {
+      const pw = document.getElementById('password');
+      pw.type = pw.type === 'password' ? 'text' : 'password';
+    }
+  </script>
+</body>
+
+</html>
